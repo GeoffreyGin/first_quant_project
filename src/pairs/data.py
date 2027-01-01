@@ -87,3 +87,11 @@ def check_prices(frames, start, end, max_daily_move=0.25):
         if (df["volume"] == 0).any():
             warnings.append(f"{sym}: {int((df['volume'] == 0).sum())} days with zero volume")
     return errors, warnings
+
+
+def load_prices(folder, names):
+    """Read saved files into three date-by-symbol tables."""
+    frames = {s: pd.read_csv(folder / f"{s}.csv", index_col="date", parse_dates=True)
+              for s in names}
+    return {col: pd.DataFrame({s: f[col] for s, f in frames.items()})
+            for col in ("adj_open", "adj_close", "open")}

@@ -19,7 +19,7 @@ def main():
     start, end = cfg["data"]["start"], cfg["data"]["end"]
     out = ROOT / "data" / "prices"
     session, frames = requests.Session(), {}
-    for sym in symbols(cfg):
+    for sym in symbols(cfg) + [cfg["data"]["benchmark"]]:
         frames[sym] = adjust(fetch_daily(sym, start, end, session))
         print(f"{sym:5} {len(frames[sym])} days")
 

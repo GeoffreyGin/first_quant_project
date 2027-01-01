@@ -7,7 +7,7 @@ name = "pairs"
 version = "0.1.0"
 description = "Pairs trading: backtest and live paper trading"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas", "requests"]
+dependencies = ["numpy", "pandas", "requests", "statsmodels"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
