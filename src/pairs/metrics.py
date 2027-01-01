@@ -2,12 +2,13 @@
 import numpy as np
 
 
-def summarize(equity, start_value):
+def summarize(equity, start_value, cash_return=0.0):
+    """cash_return: daily T-bill return, subtracted in the Sharpe ratio."""
     r = equity.pct_change()
     r.iloc[0] = equity.iloc[0] / start_value - 1
     years = len(equity) / 252
     sd = r.std()
-    sharpe = r.mean() / sd * np.sqrt(252) if sd > 0 else 0.0
+    sharpe = (r - cash_return).mean() / sd * np.sqrt(252) if sd > 0 else 0.0
     curve = np.r_[start_value, equity.to_numpy()]
     drawdown = (curve / np.maximum.accumulate(curve) - 1).min()
     return {"total_return": equity.iloc[-1] / start_value - 1,

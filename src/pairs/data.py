@@ -90,8 +90,8 @@ def check_prices(frames, start, end, max_daily_move=0.25):
 
 
 def load_prices(folder, names):
-    """Read saved files into three date-by-symbol tables."""
+    """Read saved files into date-by-symbol tables."""
     frames = {s: pd.read_csv(folder / f"{s}.csv", index_col="date", parse_dates=True)
               for s in names}
     return {col: pd.DataFrame({s: f[col] for s, f in frames.items()})
-            for col in ("adj_open", "adj_close", "open")}
+            for col in ("adj_open", "adj_close", "open", "close")}

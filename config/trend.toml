@@ -1,0 +1,41 @@
+# Every choice the trend strategy makes lives here. Reasons: docs/trend_rules.md
+
+[data]
+start = "2006-02-10"           # DBC, the youngest fund, began trading that month
+end = "2026-12-31"
+folder = "trend"
+benchmark = "SPY"
+cash_rate = "^IRX"             # 13-week US Treasury bill yield, for Sharpe ratios
+
+[periods]                      # inclusive dates
+development = ["2007-03-01", "2019-12-31"]
+validation = ["2020-01-01", "2022-12-31"]
+holdout = ["2023-01-01", "2026-12-31"]
+
+[signal]
+lookbacks = [63, 126, 252]     # about 3, 6 and 12 months of trading days
+
+[sizing]
+starting_equity = 100000
+vol_days = 60
+max_weight = 0.25              # of equity, per fund
+min_trade = 0.01               # skip smaller changes, as a share of equity
+
+[schedule]
+rebalance = "weekly"           # decide on the last trading day of each week
+
+[costs]
+slippage_bps = 5.0             # per trade, an assumption
+
+[risk]
+max_drawdown_halt = 0.20       # sell everything, wait for a human
+
+[funds]
+SPY = "US large companies"
+EFA = "Developed markets outside the US"
+EEM = "Emerging markets"
+VNQ = "US real estate"
+IEF = "Medium-term US Treasury bonds"
+TLT = "Long-term US Treasury bonds"
+GLD = "Gold"
+DBC = "Commodities"
