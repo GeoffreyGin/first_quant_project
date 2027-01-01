@@ -1,0 +1,42 @@
+name: Live paper trading
+
+on:
+  schedule:                      # UTC, chosen to avoid the busy top of the hour
+    - cron: "37 1 * * 2-6"       # evening after each US trading day
+    - cron: "17 12 * * 1"        # Monday backup, before the US open
+  workflow_dispatch:
+    inputs:
+      rebalance_now:
+        description: "Decide now instead of waiting for the end of the week"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write                # to save live/equity.csv
+
+concurrency: live-trading
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]" && pytest -q tests/test_trend.py tests/test_live.py
+      - name: Decide and trade
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TRADING_ENABLED: ${{ vars.TRADING_ENABLED }}
+          REBALANCE_NOW: ${{ inputs.rebalance_now }}
+        run: python scripts/live.py $([ "$REBALANCE_NOW" = "true" ] && echo --rebalance-now)
+      - name: Save the record
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live
+          git diff --cached --quiet || (git commit -m "Update live record" && git pull --rebase && git push)

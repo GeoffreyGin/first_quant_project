@@ -3,6 +3,9 @@
 The [rules and pass mark](trend_rules.md) were committed before the first run, and
 nothing was changed afterwards. Starting account: $100,000. Costs are included.
 
+**Verdict: it passed on 2007 to 2019 and 2020 to 2022, then failed the final test on
+2023 to 2026.**
+
 ## Main result
 
 | | Trend-following | Always invested | Hold SPY |
@@ -15,22 +18,37 @@ nothing was changed afterwards. Starting account: $100,000. Costs are included.
 | Return per year | 1.4% | 0.3% | 7.6% |
 | Sharpe ratio | 0.14 | 0.01 | 0.39 |
 | Worst drop | -8.3% | -20.0% | -33.7% |
+| **2023 to 2026 (final test)** | | | |
+| Return per year | 4.7% | 8.4% | 18.9% |
+| Sharpe ratio | 0.05 | 0.47 | 0.91 |
+| Worst drop | -6.0% | -8.5% | -18.8% |
 
 "Always invested" holds the same 8 funds and weights but ignores the trend. Sharpe
 ratios are measured above the US Treasury bill rate.
 
-**Pass mark: met in both periods.** The Sharpe ratio was at least that of always
-invested, and the worst drop was less than half of SPY's.
+## Final test
+
+The rules were frozen at commit `7d24212` and run on 2023 to 2026 once.
+
+- **Failed:** the Sharpe ratio had to be at least that of always invested. It was 0.05
+  against 0.47.
+- **Passed:** the worst drop was less than half of SPY's.
+
+The strategy gained 19.9% in four years, barely more than US Treasury bills would have
+paid. Most funds rose in this period, so stepping out of them mostly cost money. Four
+years is short and the margin of error is near 1, so this does not prove the trend
+signal is useless, but it gives no support for it either.
 
 ## How much to believe
 
-- **The smaller drops are the solid finding.** They appear in both periods and in
+- **The smaller drops are the solid finding.** They appear in all three periods and in
   every variation tried.
-- **The better Sharpe ratio is not proven.** The lead over always invested is 0.10 in
-  2007 to 2019, with a margin of error near 0.6 on each ratio.
-- **It makes less money than SPY.** It trailed in both periods, mostly because a large
-  part of the account sits in cash (35% in the first period, 52% in the second).
-- **Timing seems to matter.** With the same signals moved to the wrong dates, the
+- **The better Sharpe ratio did not hold up.** The lead over always invested was 0.10 in
+  2007 to 2019, with a margin of error near 0.6 on each ratio, and it reversed in the
+  final test.
+- **It makes less money than SPY.** It trailed in all three periods, partly because a
+  third to a half of the account sits in cash.
+- **Timing looked useful in 2007 to 2019.** With the same signals moved to the wrong dates, the
   Sharpe ratio averaged 0.24, and the real timing beat 96 of 100 such runs.
 - **2008 helps a lot.** The funds were chosen today, and it was already known that
   trend-following did well that year.
@@ -52,5 +70,3 @@ invested, and the worst drop was less than half of SPY's.
 
 Two did slightly better than the baseline. The rules were not switched to them,
 because the differences are well within luck.
-
-2023 to 2026 has not been run. It is kept for one final test.
