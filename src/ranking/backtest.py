@@ -58,7 +58,7 @@ def run(panel, decisions, pick, cfg, start, end):
             buys = want - value
             need = np.clip(buys, 0, None).sum()
             room = cash + np.clip(-buys, 0, None).sum()
-            if need > room:
+            if need > 0 and need > room:
                 want = np.where(buys > 0, value + buys * room / need, want)
             change = np.abs(want - value).sum()
             cash += value.sum() - want.sum() - slip * change
