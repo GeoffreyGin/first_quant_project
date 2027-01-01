@@ -10,6 +10,10 @@ on:
         description: "Decide now instead of waiting for the end of the week"
         type: boolean
         default: false
+      practice_only:
+        description: "Only list the orders, even if trading is switched on"
+        type: boolean
+        default: false
 
 permissions:
   contents: write                # to save live/equity.csv
@@ -35,7 +39,7 @@ jobs:
         env:
           ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-          TRADING_ENABLED: ${{ vars.TRADING_ENABLED }}
+          TRADING_ENABLED: ${{ inputs.practice_only && 'false' || vars.TRADING_ENABLED }}
           STRATEGY: ${{ vars.STRATEGY || 'ranking' }}   # set the variable to "trend" to go back
           REBALANCE_NOW: ${{ inputs.rebalance_now }}
         run: python scripts/live.py $([ "$REBALANCE_NOW" = "true" ] && echo --rebalance-now)
