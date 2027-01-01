@@ -1,0 +1,32 @@
+# Every choice the stock ranking strategy makes lives here. Reasons: docs/ranking_rules.md
+
+[data]
+start = "2004-01-01"
+end = "2026-12-31"
+folder = "ranking"
+
+[periods]                      # inclusive dates
+development = ["2011-01-01", "2019-12-31"]
+confirmation = ["2020-01-01", "2026-12-31"]
+
+[universe]
+size = 100                     # most-traded S&P 500 members on the day
+volume_days = 60
+min_history_days = 253
+
+[model]
+first_training_date = "2005-01-15"
+learning_rate = 0.05
+max_iter = 200
+max_leaf_nodes = 15
+min_samples_leaf = 500
+l2_regularization = 1.0
+
+[portfolio]
+starting_equity = 100000
+hold = 20                      # stocks, equal weight
+keep_until_rank = 40           # a held stock stays until it falls below this rank
+min_trade = 0.2                # skip changes under 20% of a full position
+
+[costs]
+slippage_bps = 5.0             # per trade, an assumption
