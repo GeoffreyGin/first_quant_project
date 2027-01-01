@@ -24,7 +24,8 @@ LOG, HALTED = ROOT / "live" / "equity.csv", ROOT / "live" / "HALTED"
 def main():
     key, secret = os.environ.get("ALPACA_KEY_ID"), os.environ.get("ALPACA_SECRET_KEY")
     if not key or not secret:
-        sys.exit("ALPACA_KEY_ID and ALPACA_SECRET_KEY are not set.")
+        print("ALPACA_KEY_ID and ALPACA_SECRET_KEY are not set yet, so there is nothing to do.")
+        return      # not an error, so the schedule stays quiet before setup
     enabled = os.environ.get("TRADING_ENABLED") == "true"
     log = (pd.read_csv(LOG, index_col="date") if LOG.exists()
            else pd.DataFrame(columns=["equity", "orders", "reason"], index=pd.Index([], name="date")))
