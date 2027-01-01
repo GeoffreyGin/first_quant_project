@@ -59,7 +59,9 @@ class RankingStrategy:
 
     def changes(self, api, day, now, equity, held):
         pf = self.cfg["portfolio"]
-        model = self.model or load_model(day.year)
+        # A decision on the last day of a year may use the model for the next one.
+        same_year = (MODELS / f"ranking_{day.year}.joblib").exists()
+        model = self.model or load_model(day.year if same_year else now.year)
         m = self.members
         current = m[(m["start"] <= day) & (m["end"] > day)]["ticker"].unique()
         if not 480 <= len(current) <= 520:

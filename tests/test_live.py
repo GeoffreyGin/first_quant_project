@@ -169,3 +169,13 @@ def test_saved_model_loads_and_missing_year_is_refused():
     assert load_model(2027)["model"].n_features_in_ == 13
     with pytest.raises(Refused):
         load_model(1999)
+
+
+def test_first_start_over_new_year_uses_the_new_model(stocks):
+    days = pd.bdate_range(end="2027-01-29", periods=len(stocks[0]))
+    prices = stocks[0].set_axis(days)
+    api = stock_account(prices)
+    api.calendar = lambda a, b: [(d, (d + pd.Timedelta(hours=16)).tz_localize("America/New_York"))
+                                 for d in days if pd.Timestamp(a) <= d <= pd.Timestamp(b) and d != pd.Timestamp("2027-01-01")]
+    plan = make_plan(api, RankingStrategy(), pd.Timestamp("2027-01-02 12:00", tz="UTC"), force=True)
+    assert plan.day == pd.Timestamp("2026-12-31") and len(plan.orders) == 20
