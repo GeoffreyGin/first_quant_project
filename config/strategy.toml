@@ -1,0 +1,103 @@
+# Every choice the strategy makes lives here. Reasons: docs/strategy_rules.md
+
+[data]
+start = "2010-01-01"
+end = "2026-12-31"
+
+[periods]                      # inclusive dates
+development = ["2011-01-01", "2019-12-31"]   # build and tune here
+validation = ["2020-01-01", "2022-12-31"]    # compare a few final versions
+holdout = ["2023-01-01", "2026-12-31"]       # look once, after rules are frozen
+
+[selection]
+lookback_days = 252            # past trading days used to fit a pair
+refit_every_days = 63          # re-choose pairs about once a quarter
+max_pvalue = 0.05              # Engle-Granger cointegration test
+min_hedge_ratio = 0.33
+max_hedge_ratio = 3.0
+min_half_life_days = 2
+max_half_life_days = 30
+max_active_pairs = 5
+
+[trading]
+entry_z = 2.0
+exit_z = 0.0
+stop_z = 4.0
+max_holding_days = 40
+
+[sizing]
+gross_per_pair = 0.20          # long + short value, as a share of equity
+max_gross = 1.0                # no borrowing beyond account equity
+
+[costs]                        # assumptions, varied in the robustness tests
+slippage_bps = 5.0             # per trade, per leg
+borrow_fee_annual = 0.005      # on the short leg
+
+[risk]
+daily_loss_limit = 0.02        # no new entries for the rest of the day
+max_drawdown_halt = 0.10       # close everything, wait for a human
+
+[[pairs]]
+a = "KO"
+b = "PEP"
+why = "Soft drinks"
+[[pairs]]
+a = "V"
+b = "MA"
+why = "Card networks"
+[[pairs]]
+a = "XOM"
+b = "CVX"
+why = "US oil majors"
+[[pairs]]
+a = "HD"
+b = "LOW"
+why = "Home improvement retail"
+[[pairs]]
+a = "JPM"
+b = "BAC"
+why = "Large US banks"
+[[pairs]]
+a = "GS"
+b = "MS"
+why = "Investment banks"
+[[pairs]]
+a = "UPS"
+b = "FDX"
+why = "Parcel delivery"
+[[pairs]]
+a = "DUK"
+b = "SO"
+why = "Regulated utilities"
+[[pairs]]
+a = "VZ"
+b = "T"
+why = "US telecoms"
+[[pairs]]
+a = "WM"
+b = "RSG"
+why = "Waste collection"
+[[pairs]]
+a = "EWA"
+b = "EWC"
+why = "Australia and Canada ETFs, both commodity-heavy"
+[[pairs]]
+a = "EWG"
+b = "EWQ"
+why = "Germany and France ETFs"
+[[pairs]]
+a = "GLD"
+b = "GDX"
+why = "Gold and gold miners"
+[[pairs]]
+a = "XLE"
+b = "XOP"
+why = "Energy sector and oil producers ETFs"
+[[pairs]]
+a = "IWM"
+b = "MDY"
+why = "US small-cap and mid-cap ETFs"
+[[pairs]]
+a = "TLT"
+b = "IEF"
+why = "Long and medium US Treasury bond ETFs"
