@@ -31,9 +31,13 @@ def read(path, columns, index):
 
 def main():
     key, secret = os.environ.get("ALPACA_KEY_ID"), os.environ.get("ALPACA_SECRET_KEY")
-    if not key or not secret:
-        print("ALPACA_KEY_ID and ALPACA_SECRET_KEY are not set yet, so there is nothing to do.")
-        return      # not an error, so the schedule stays quiet before setup
+    missing = [n for n, v in (("ALPACA_KEY_ID", key), ("ALPACA_SECRET_KEY", secret)) if not v]
+    if missing:
+        message = f"Not set: {', '.join(missing)}. Add them as repository secrets for Actions."
+        if "--rebalance-now" in sys.argv:       # started by a person, so show it as a failure
+            sys.exit(message)
+        print(message)          # not an error on the schedule, so it stays quiet before setup
+        return
     name = os.environ.get("STRATEGY") or "ranking"
     if name not in STRATEGIES:
         sys.exit(f"STRATEGY must be one of {sorted(STRATEGIES)}, not {name!r}")
