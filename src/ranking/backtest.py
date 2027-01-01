@@ -13,6 +13,25 @@ def choose(scores, tradable, held, hold, keep_until):
     return kept + fresh
 
 
+def target_values(value, chosen, cash, min_trade):
+    """Money to hold in each stock: equal amounts of the chosen ones.
+
+    value: money in each stock now. chosen: their positions in that array.
+    Small changes are skipped, and buys shrink to fit the cash there is.
+    """
+    full = (cash + value.sum()) / max(len(chosen), 1)
+    want = np.zeros(len(value))
+    want[chosen] = full
+    small = (want > 0) & (value > 0) & (np.abs(want - value) < min_trade * full)
+    want[small] = value[small]
+    buys = want - value
+    need = np.clip(buys, 0, None).sum()
+    room = cash + np.clip(-buys, 0, None).sum()
+    if need > 0 and need > room:
+        want = np.where(buys > 0, value + buys * room / need, want)
+    return want
+
+
 @dataclass
 class Result:
     equity: pd.Series
@@ -48,18 +67,7 @@ def run(panel, decisions, pick, cfg, start, end):
         own = value > 0
         value[own] *= at_open[own] / close[t - 1][own]
         if order is not None:
-            equity = cash + value.sum()
-            full = equity / max(len(order), 1)
-            want = np.zeros(len(symbols))
-            want[[col[s] for s in order]] = full
-            small = (want > 0) & (value > 0) & (np.abs(want - value) < cfg["portfolio"]["min_trade"] * full)
-            want[small] = value[small]
-            # Positions left alone may leave slightly too little cash for the rest.
-            buys = want - value
-            need = np.clip(buys, 0, None).sum()
-            room = cash + np.clip(-buys, 0, None).sum()
-            if need > 0 and need > room:
-                want = np.where(buys > 0, value + buys * room / need, want)
+            want = target_values(value, [col[s] for s in order], cash, cfg["portfolio"]["min_trade"])
             change = np.abs(want - value).sum()
             cash += value.sum() - want.sum() - slip * change
             value, held, order = want, list(order), None

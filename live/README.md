@@ -1,5 +1,5 @@
 # Live paper trading records
 
-`equity.csv` gets one row per trading day, written by the scheduled job. If a file
-named `HALTED` appears, the safety limit was hit. The job will only sell until a
-person deletes it.
+Each strategy has its own folder, written by the scheduled job. `equity.csv` gets one
+row per trading day and `orders.csv` lists the orders sent. If a file named `HALTED`
+appears, the safety limit was hit. The job will only sell until a person deletes it.

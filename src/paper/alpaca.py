@@ -33,23 +33,25 @@ class Alpaca:
         return [(pd.Timestamp(d["date"]), pd.Timestamp(f"{d['date']} {d['close']}", tz="America/New_York"))
                 for d in self._get(f"{TRADING}/calendar", start=start, end=end)]
 
-    def daily_closes(self, symbols, start, end, adjustment):
-        """end must be at least 15 minutes old on the free data plan."""
-        rows, token = [], None
-        while True:
-            params = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": start,
+    def daily_bars(self, symbols, start, end, adjustment, chunk=100):
+        """{"open"|"close"|"volume": date-by-symbol table}.
+        end must be at least 15 minutes old on the free data plan."""
+        rows = []
+        for i in range(0, len(symbols), chunk):
+            params = {"symbols": ",".join(symbols[i:i + chunk]), "timeframe": "1Day", "start": start,
                       "end": end, "adjustment": adjustment, "feed": "sip", "limit": 10000}
-            if token:
-                params["page_token"] = token
-            page = self._get(f"{DATA}/stocks/bars", **params)
-            for sym, bars in (page.get("bars") or {}).items():
-                rows += [(pd.Timestamp(b["t"]).tz_convert("America/New_York").tz_localize(None).normalize(),
-                          sym, float(b["c"])) for b in bars]
-            token = page.get("next_page_token")
-            if not token:
-                break
-        df = pd.DataFrame(rows, columns=["date", "symbol", "close"])
-        return df.pivot(index="date", columns="symbol", values="close").reindex(columns=symbols)
+            while True:
+                page = self._get(f"{DATA}/stocks/bars", **params)
+                for sym, bars in (page.get("bars") or {}).items():
+                    rows += [(b["t"], sym, b["o"], b["c"], b["v"]) for b in bars]
+                if not page.get("next_page_token"):
+                    break
+                params["page_token"] = page["next_page_token"]
+        df = pd.DataFrame(rows, columns=["date", "symbol", "open", "close", "volume"])
+        df["date"] = (pd.to_datetime(df["date"], utc=True).dt.tz_convert("America/New_York")
+                      .dt.tz_localize(None).dt.normalize())
+        return {c: df.pivot(index="date", columns="symbol", values=c).reindex(columns=symbols).astype(float)
+                for c in ("open", "close", "volume")}
 
     def order_exists(self, client_id):
         r = self.http.get(f"{TRADING}/orders:by_client_order_id",

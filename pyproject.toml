@@ -7,7 +7,7 @@ name = "pairs"
 version = "0.1.0"
 description = "Ranking US stocks with machine learning, with honest tests"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas", "requests", "scikit-learn", "statsmodels"]
+dependencies = ["numpy", "pandas", "requests", "scikit-learn", "joblib", "statsmodels"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

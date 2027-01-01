@@ -38,20 +38,26 @@ Price files are saved in `data/`, which is not committed. Never commit API keys.
 
 ## Live trading with simulated money
 
-The live job currently runs the trend-following rules and is switched off. It will be
-moved to the stock ranking next.
-
 [A scheduled job](.github/workflows/live.yml) checks the account after each US trading
 day and queues orders once a week. It uses the same decision code as the backtest and
-can only reach Alpaca's paper API.
+can only reach Alpaca's paper API. Replaying September to December 2026 through the
+live code gave the same holdings as the backtest in all 17 weeks.
 
 1. Open a free Alpaca account and create **paper trading** API keys.
 2. In this repository, under Settings > Secrets and variables > Actions, add the secrets
    `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY`.
 3. In the Actions tab, run "Live paper trading" by hand with the box ticked. This is a
-   dry run that lists the orders it would place.
+   practice run that lists the orders it would place.
 4. To start, add the variable `TRADING_ENABLED` with the value `true`, then repeat step 3.
 
-To stop, set `TRADING_ENABLED` to `false`. Daily account values are saved in `live/`.
+To stop, set `TRADING_ENABLED` to `false`. Records are saved in `live/`.
+
+- **Differences from the backtest:** whole shares only, and everything is sold if the
+  account falls 40% from its peak.
+- **Each January:** change `end` in `config/ranking.toml`, delete `data/ranking`, run
+  `scripts/download_ranking.py`, then `scripts/train_ranking.py <year>`, and commit the new
+  model. The job refuses to trade without a model for the current year.
+- **To run trend-following instead:** sell all positions, then set the variable
+  `STRATEGY` to `trend`.
 
 This is a learning project, not investment advice.

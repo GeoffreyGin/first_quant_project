@@ -30,3 +30,6 @@ min_trade = 0.2                # skip changes under 20% of a full position
 
 [costs]
 slippage_bps = 5.0             # per trade, an assumption
+
+[live]                         # live trading only, not part of the backtest
+max_drawdown_halt = 0.40       # sell everything, wait for a human
