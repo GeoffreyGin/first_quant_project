@@ -1,0 +1,4 @@
+,total_return,annual_return,annual_vol,sharpe,sharpe_margin,max_drawdown,excess_per_year,information_ratio,turnover_per_year
+machine learning,2.4188,0.19257,0.27615,0.67157,0.82126,-0.35796,0.057328,0.48375,43.198
+all 100 stocks,1.5411,0.14295,0.21378,0.59757,0.80537,-0.34307,0,,2.0417
+12-month return,1.6605,0.15048,0.32451,0.50625,0.78796,-0.48577,0.035537,0.18036,3.8979

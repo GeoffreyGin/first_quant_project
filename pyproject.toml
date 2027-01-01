@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pairs"
 version = "0.1.0"
-description = "Pairs trading: backtest and live paper trading"
+description = "Ranking US stocks with machine learning, with honest tests"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas", "requests", "statsmodels"]
+dependencies = ["numpy", "pandas", "requests", "scikit-learn", "statsmodels"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

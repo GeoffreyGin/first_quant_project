@@ -1,36 +1,45 @@
-# ETF trend-following: backtest to live paper trading
+# Ranking US stocks with machine learning
 
-Holds 8 ETFs across stocks, bonds, real estate, gold and commodities only while they
-are rising, then will run the same rules on live prices in a practice account.
+A model scores the 100 most-traded S&P 500 stocks each week from price and volume
+patterns, and holds the top 20. This repository also keeps the two simpler strategies
+tried before it, which failed their tests.
 
-**Status:** passed its pre-set mark on 2007 to 2019 and 2020 to 2022, then failed it on
-the final 2023 to 2026 test. It is being run on simulated money to compare live
-trading with the backtest, not because it is expected to beat the market.
+**Status:** promising, not proven. It passed every pre-set mark on 2011 to 2019, then
+just missed one of three on 2020 to 2026. Live trading on simulated money comes next.
 
-| 2023 to 2026, after costs | Trend | Same funds, always invested | Hold SPY |
+| 2020 to 2026, after costs | Machine learning | Same 100 stocks, held equally |
+|---|---|---|
+| Return per year | 19.3% | 14.3% |
+| Sharpe ratio | 0.67 | 0.60 |
+| Worst drop | -35.8% | -34.3% |
+
+Part of the lead comes from taking more market risk, and the rest could still be luck.
+The [results page](docs/ranking_results.md) explains why.
+
+| Strategy | Rules | Results | Outcome |
 |---|---|---|---|
-| Return per year | 4.7% | 8.4% | 18.9% |
-| Sharpe ratio | 0.05 | 0.47 | 0.91 |
-| Worst drop | -6.0% | -8.5% | -18.8% |
+| Machine learning ranking | [rules](docs/ranking_rules.md) | [results](docs/ranking_results.md) | Just missed its mark |
+| ETF trend-following | [rules](docs/trend_rules.md) | [results](docs/trend_results.md) | Failed its final test |
+| Pairs trading | [rules](docs/strategy_rules.md) | [results](docs/results_development.md) | Lost money |
 
-It gives up return for much smaller losses. It does not beat the market on profit.
-
-- [Rules and pass mark](docs/trend_rules.md), written before testing
-- [Results and caveats](docs/trend_results.md)
-- [Settings](config/trend.toml)
+Each set of rules was committed before its first test.
 
 ## Run it
 
 ```
 pip install -e ".[dev]"
 pytest
-python scripts/download_prices.py trend
-python scripts/run_trend.py development --scrambled 100
+python scripts/download_prices.py trend      # includes the Treasury bill rate
+python scripts/download_ranking.py           # about 950 tickers, several minutes
+python scripts/run_ranking.py development
 ```
 
 Price files are saved in `data/`, which is not committed. Never commit API keys.
 
-## Run it live with simulated money
+## Live trading with simulated money
+
+The live job currently runs the trend-following rules and is switched off. It will be
+moved to the stock ranking next.
 
 [A scheduled job](.github/workflows/live.yml) checks the account after each US trading
 day and queues orders once a week. It uses the same decision code as the backtest and
@@ -44,10 +53,5 @@ can only reach Alpaca's paper API.
 4. To start, add the variable `TRADING_ENABLED` with the value `true`, then repeat step 3.
 
 To stop, set `TRADING_ENABLED` to `false`. Daily account values are saved in `live/`.
-
-## First attempt: pairs trading
-
-The project began with pairs trading, which [lost money in testing](docs/results_development.md)
-and was dropped. Its [rules](docs/strategy_rules.md) and code are kept in `src/pairs`.
 
 This is a learning project, not investment advice.
