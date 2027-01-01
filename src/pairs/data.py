@@ -27,8 +27,14 @@ def fetch_daily(symbol, start, end, session=None, retries=4):
     }
     session = session or requests.Session()
     for attempt in range(retries):
-        r = session.get(URL.format(symbol=symbol), params=params, timeout=30,
-                        headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            r = session.get(URL.format(symbol=symbol), params=params, timeout=30,
+                            headers={"User-Agent": "Mozilla/5.0"})
+        except requests.ConnectionError:
+            if attempt == retries - 1:
+                raise
+            time.sleep(2 ** (attempt + 1))
+            continue
         if (r.status_code == 429 or r.status_code >= 500) and attempt < retries - 1:
             time.sleep(2 ** (attempt + 1))
             continue
