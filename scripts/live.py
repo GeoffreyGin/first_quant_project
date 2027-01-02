@@ -50,6 +50,11 @@ def main():
         plan = make_plan(api, STRATEGIES[name](), pd.Timestamp.now(tz="UTC"), list(log["equity"]),
                          halted.exists(), "--rebalance-now" in sys.argv)
         print(f"{name}  {plan.day.date()}  equity ${plan.equity:,.2f}  {plan.reason}")
+        waiting = api.open_orders()
+        print(f"Account now: {len(plan.held)} stocks held, {len(waiting)} orders waiting to fill")
+        for symbol, qty in sorted(plan.held.items()):
+            print(f"  holds {qty:g} {symbol}")
+        print(f"Orders for this decision: {len(plan.orders)}")
         for symbol, qty, side, _ in plan.orders:
             print(f"  {side} {qty} {symbol}")
         if not enabled:

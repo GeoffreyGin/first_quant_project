@@ -20,6 +20,7 @@ class Plan:
     prefix: str
     orders: list = field(default_factory=list)      # (symbol, qty, side, client_id)
     halt: bool = False
+    held: dict = field(default_factory=dict)        # symbol -> shares before these orders
 
 
 def last_session(sessions, now):
@@ -44,7 +45,7 @@ def make_plan(api, strategy, now, past_equity=(), halted=False, force=False):
     if strange:
         raise Refused(f"the account holds positions {strategy.name} would not open: {strange}")
     equity = float(account["equity"])
-    plan = Plan(day, equity, "no decision due today", f"{strategy.name}-{day:%Y%m%d}-")
+    plan = Plan(day, equity, "no decision due today", f"{strategy.name}-{day:%Y%m%d}-", held=held)
 
     def order(symbol, change):
         side = "buy" if change > 0 else "sell"
